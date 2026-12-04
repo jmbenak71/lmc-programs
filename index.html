@@ -246,6 +246,23 @@ body.site-mode .layout{display:none}
 .pub .wp .tag:has(>.ph:only-child){display:none}
 .place-head,.place-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
 .place-head{font-size:11.5px;font-weight:700;color:#5F6369;text-transform:uppercase;letter-spacing:.06em}
+.seqmodal td.n .schbtn{display:inline-flex;align-items:center;gap:.25rem;margin-top:.25rem;border:1px solid #C7C9C8;background:#fff;color:#00437B;font:700 11px/1.2 'Open Sans',Arial,sans-serif;padding:.2rem .45rem;cursor:pointer;white-space:nowrap}
+.seqmodal td.n .schbtn:hover,.seqmodal td.n .schbtn:focus-visible{background:#00437B;color:#fff;border-color:#00437B}
+.seqmodal td.n .schbtn:focus-visible{outline:3px solid #0081C6;outline-offset:1px}
+.seqmodal td.n .schbtn svg{width:12px;height:12px}
+.cmodal.schmodal{max-width:560px}
+.schmodal .sch-eb{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#DE1C24}
+.schmodal .sch-sub{margin:0 0 .9rem;font-size:14px;font-weight:600;color:#5F6369}
+.schmodal ul{list-style:none;margin:0;padding:0;border-top:1px solid #E1E3E3}
+.schmodal li{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.2rem 1rem;padding:.6rem 0;border-bottom:1px solid #E1E3E3;font-size:14px;line-height:1.4}
+.schmodal .when b{display:block;color:#00437B}
+.schmodal .when span{font-size:13px;color:#5F6369}
+.schmodal .mod{display:inline-block;font-size:12px;font-weight:700;padding:0 .45rem;border-radius:999px;background:#E6EEF5;color:#00437B;margin-right:.4rem}
+.schmodal .mod.Online{background:#E7F3EA;color:#1E6B34}.schmodal .mod.Hybrid{background:#FFF1DE;color:#7A4300}
+.schmodal .cnt{font-size:12.5px;color:#5F6369;margin-left:.3rem}
+.schmodal .none{margin:0;padding:1rem;background:#F1F2F2;font-size:14px}
+.schmodal .sch-ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1rem;font-size:13px;color:#5F6369}
+@media (max-width:520px){.schmodal li{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>

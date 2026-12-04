@@ -246,6 +246,23 @@ body.site-mode .layout{display:none}
 .pub .wp .tag:has(>.ph:only-child){display:none}
 .place-head,.place-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px;gap:6px;align-items:center}
 .place-head{font-size:11.5px;font-weight:700;color:#5F6369;text-transform:uppercase;letter-spacing:.06em}
+.seqmodal td.n .schbtn{display:inline-flex;align-items:center;gap:.25rem;margin-top:.25rem;border:1px solid #C7C9C8;background:#fff;color:#00437B;font:700 11px/1.2 'Open Sans',Arial,sans-serif;padding:.2rem .45rem;cursor:pointer;white-space:nowrap}
+.seqmodal td.n .schbtn:hover,.seqmodal td.n .schbtn:focus-visible{background:#00437B;color:#fff;border-color:#00437B}
+.seqmodal td.n .schbtn:focus-visible{outline:3px solid #0081C6;outline-offset:1px}
+.seqmodal td.n .schbtn svg{width:12px;height:12px}
+.cmodal.schmodal{max-width:560px}
+.schmodal .sch-eb{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#DE1C24}
+.schmodal .sch-sub{margin:0 0 .9rem;font-size:14px;font-weight:600;color:#5F6369}
+.schmodal ul{list-style:none;margin:0;padding:0;border-top:1px solid #E1E3E3}
+.schmodal li{display:grid;grid-template-columns:8rem minmax(0,1fr);gap:.2rem 1rem;padding:.6rem 0;border-bottom:1px solid #E1E3E3;font-size:14px;line-height:1.4}
+.schmodal .when b{display:block;color:#00437B}
+.schmodal .when span{font-size:13px;color:#5F6369}
+.schmodal .mod{display:inline-block;font-size:12px;font-weight:700;padding:0 .45rem;border-radius:999px;background:#E6EEF5;color:#00437B;margin-right:.4rem}
+.schmodal .mod.Online{background:#E7F3EA;color:#1E6B34}.schmodal .mod.Hybrid{background:#FFF1DE;color:#7A4300}
+.schmodal .cnt{font-size:12.5px;color:#5F6369;margin-left:.3rem}
+.schmodal .none{margin:0;padding:1rem;background:#F1F2F2;font-size:14px}
+.schmodal .sch-ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1rem;font-size:13px;color:#5F6369}
+@media (max-width:520px){.schmodal li{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
@@ -265,6 +282,56 @@ body.site-mode .layout{display:none}
     box.appendChild(src); box.hidden=false;
     var jl=document.querySelector('.jobs-more .jl'); if(jl)jl.textContent='More ways to search';
   }).catch(function(){});
+})();</script><script>(function schedLoader(){
+  var guide=document.getElementById('seq-guide'); if(!guide||!window.fetch)return;
+  var DAYS={M:'Mon',T:'Tue',W:'Wed',R:'Thu',F:'Fri',S:'Sat',U:'Sun'}, data=null;
+  var modal=document.createElement('div');
+  modal.setAttribute('popover','');modal.id='sch-modal';modal.className='cmodal schmodal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Class schedule');
+  guide.appendChild(modal);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function load(){if(data)return Promise.resolve(data);
+    return fetch(window.LMC_SCHEDULE_URL||'https://jmbenak71.github.io/lmc-programs/data/schedule.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(j){data=j;return j;});}
+  function nextTerm(d){var today=new Date();today=today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+    return (d.terms||[]).filter(function(t){return t.start>today;})[0]||null;}
+  function t12(s){if(!s)return '';var p=s.split(':'),h=+p[0],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+p[1]+' '+ap;}
+  function rows(list){
+    var g={},order=[];
+    list.forEach(function(r){var k=r.slice(1).join('|');if(!g[k]){g[k]={r:r,n:0};order.push(k);}g[k].n++;});
+    var items=order.map(function(k){return g[k];});
+    items.sort(function(a,b){return (a.r[1]?0:1)-(b.r[1]?0:1)||String(a.r[2]).localeCompare(String(b.r[2]))||String(a.r[1]).localeCompare(String(b.r[1]));});
+    return items.map(function(x){var r=x.r,days=r[1],mod=r[4]||'';
+      var when=days?'<b>'+days.split('').map(function(c){return DAYS[c]||c;}).join('/')+'</b><span>'+(r[2]?t12(r[2])+'–'+t12(r[3]):'Time to be announced')+'</span>'
+        :'<b>'+(/online/i.test(mod)?'Online':'Flexible')+'</b><span>No set meeting times</span>';
+      var online=/online/i.test(mod)||/online/i.test(r[6]);
+      var place=online?'Internet':esc(String(r[5]).replace(/\s*\([^)]*\)\s*$/,''))+(r[6]?' · '+esc(r[6]):'')+(r[7]&&r[7]!=='TBA'?' '+esc(r[7]):'');
+      return '<li><div class="when">'+when+'</div><div><span class="mod '+esc(mod.replace(/\W/g,''))+'">'+esc(mod)+'</span><span class="where">'+place+'</span>'+(x.n>1?'<span class="cnt">('+x.n+' sections)</span>':'')+'</div></li>';}).join('');
+  }
+  function open(codes,title){
+    modal.innerHTML='<button type="button" class="cm-x" aria-label="Close">×</button><p class="sch-eb">Class schedule</p><h3>'+esc(codes.join(' / '))+(title?' · '+esc(title):'')+'</h3><p class="sch-sub">Loading…</p>';
+    modal.querySelector('.cm-x').onclick=function(){modal.hidePopover();};
+    modal.showPopover();
+    load().then(function(d){
+      var sub=modal.querySelector('.sch-sub');
+      if(!d||!d.courses){sub.textContent='The schedule isn’t available right now.';return;}
+      var t=nextTerm(d); if(!t){sub.textContent='The next term’s schedule isn’t posted yet.';return;}
+      var list=[];codes.forEach(function(c){(d.courses[c]||[]).forEach(function(r){if(r[0]===t.id)list.push(r);});});
+      var n=list.length, st=new Date(t.start+'T12:00:00');
+      sub.textContent=n?t.name+' · '+n+' section'+(n>1?'s':'')+(isNaN(st)?'':' · classes start '+st.toLocaleDateString('en-US',{month:'long',day:'numeric'})):t.name;
+      var up=d.updated?new Date(d.updated):null;
+      modal.insertAdjacentHTML('beforeend',(n?'<ul>'+rows(list)+'</ul>':'<p class="none">Not offered in '+esc(t.name)+'. Check with your advisor about the next time it runs.</p>')+
+        '<div class="sch-ft"><span>'+(up&&!isNaN(up)?'Updated '+up.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'')+'</span><a href="'+esc(d.source||'https://lakemichigancollege.courses.civitaslearning.com')+'" target="_blank" rel="noopener">Search the full schedule ↗</a></div>');
+    }).catch(function(){modal.querySelector('.sch-sub').textContent='The schedule isn’t available right now.';});
+  }
+  var ICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3"/></svg>';
+  guide.querySelectorAll('.sqw-term tr:not(.slot) td.n').forEach(function(td){
+    var codes=td.textContent.match(/[A-Z]{2,5} ?\d{3}[A-Z]?/g); if(!codes)return;
+    codes=codes.map(function(c){return c.replace(/^([A-Z]+) ?/,'$1 ');});
+    var t2=td.nextElementSibling, title=t2&&t2.firstChild&&t2.firstChild.nodeType===3?t2.firstChild.textContent.trim():'';
+    var b=document.createElement('button');b.type='button';b.className='schbtn';b.innerHTML=ICON+'Schedule';
+    b.setAttribute('aria-label','Class schedule for '+codes.join(' or '));
+    b.addEventListener('click',function(){open(codes,title);});
+    td.appendChild(document.createElement('br'));td.appendChild(b);
+  });
 })();</script>
 </body>
 </html>
