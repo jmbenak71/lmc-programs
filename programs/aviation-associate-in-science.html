@@ -261,6 +261,9 @@ body.site-mode .layout{display:none}
 .schmodal .mod.Online{background:#E7F3EA;color:#1E6B34}.schmodal .mod.Hybrid{background:#FFF1DE;color:#7A4300}
 .schmodal .cnt{font-size:12.5px;color:#5F6369;margin-left:.3rem}
 .schmodal .crn{display:block;margin-top:.15rem;font-size:12.5px;font-weight:700;color:#5F6369;letter-spacing:.02em}
+.schmodal .ch{margin:1rem 0 .3rem;padding:.35rem .7rem;background:#00437B;color:#fff;font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:.75rem}
+.schmodal .ch span{font-weight:600;color:#96D1F2;white-space:nowrap}
+.schmodal .ch+ul{border-top:0}
 .schmodal .none{margin:0;padding:1rem;background:#F1F2F2;font-size:14px}
 .schmodal .sch-ft{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-top:1rem;font-size:13px;color:#5F6369}
 @media (max-width:520px){.schmodal li{grid-template-columns:minmax(0,1fr)}}
@@ -326,11 +329,15 @@ body.site-mode .layout{display:none}
       var sub=modal.querySelector('.sch-sub');
       if(!d||!d.courses){sub.textContent='The schedule isn’t available right now.';return;}
       var t=nextTerm(d); if(!t){sub.textContent='The next term’s schedule isn’t posted yet.';return;}
-      var list=[];codes.forEach(function(c){(d.courses[c]||[]).forEach(function(r){if(r[0]===t.id)list.push(r);});});
-      var n=list.length, st=new Date(t.start+'T12:00:00');
-      sub.textContent=n?t.name+' · '+n+' section'+(n>1?'s':'')+(isNaN(st)?'':' · classes start '+st.toLocaleDateString('en-US',{month:'long',day:'numeric'})):t.name;
+      var per=codes.map(function(c){return (d.courses[c]||[]).filter(function(r){return r[0]===t.id;});});
+      var list=[].concat.apply([],per), n=list.length, st=new Date(t.start+'T12:00:00'), multi=codes.length>1;
+      var startTxt=isNaN(st)?'':' · classes start '+st.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+      sub.textContent=multi?t.name+' · '+(codes.length===2?'take either course':'take one of these courses')+startTxt:(n?t.name+' · '+n+' section'+(n>1?'s':'')+startTxt:t.name);
+      var tt=String(title||'').split(' or ');
+      var body=multi?codes.map(function(c,i){var m=per[i].length;return '<p class="ch">'+esc(c)+(tt.length===codes.length&&tt[i]?' · '+esc(tt[i]):'')+(m?'<span>'+m+' section'+(m>1?'s':'')+'</span>':'')+'</p>'+(m?'<ul>'+rows(per[i])+'</ul>':'<p class="none">Not offered in '+esc(t.name)+'.</p>');}).join('')
+        :(n?'<ul>'+rows(list)+'</ul>':'<p class="none">Not offered in '+esc(t.name)+'. Check with your advisor about the next time it runs.</p>');
       var up=d.updated?new Date(d.updated):null;
-      modal.insertAdjacentHTML('beforeend',(n?'<ul>'+rows(list)+'</ul>':'<p class="none">Not offered in '+esc(t.name)+'. Check with your advisor about the next time it runs.</p>')+
+      modal.insertAdjacentHTML('beforeend',body+
         '<div class="sch-ft"><span>'+(up&&!isNaN(up)?'Updated '+up.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'')+'</span><a href="'+esc(d.source||'https://lakemichigancollege.courses.civitaslearning.com')+'" target="_blank" rel="noopener">Search the full schedule ↗</a></div>');
     }).catch(function(){modal.querySelector('.sch-sub').textContent='The schedule isn’t available right now.';});
   }
