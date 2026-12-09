@@ -31,10 +31,10 @@ for r in rows:
         except ValueError:
             pass
     days = s(r.get('days_of_week')).strip('{}').replace(',', '')
-    # [term, days (MTWRF), start, end, modality, campus, building, room]
+    # [term, days (MTWRF), start, end, modality, campus, building, room, CRN]
     courses.setdefault(s(r.get('course_id')).strip(), []).append([
         tid, days, s(r.get('start_time')), s(r.get('end_time')), s(r.get('modality')),
-        s(r.get('campus')), s(r.get('building')), s(r.get('room'))])
+        s(r.get('campus')), s(r.get('building')), s(r.get('room')), s(r.get('section_id'))])
 
 out = {'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
        'source': SITE, 'terms': sorted(terms.values(), key=lambda t: t['start']), 'courses': courses}
